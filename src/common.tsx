@@ -67,10 +67,12 @@ export const AppContext = createContext<Context>(null!)
 export const useApp = () => useContext(AppContext)
 export function Modal({
   title,
+  exiting,
   close,
   children,
 }: {
   title: string
+  exiting: boolean
   close: () => void
   children: ReactNode
 }) {
@@ -84,12 +86,16 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      onCancel={close}
+      data-exiting={exiting || undefined}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close()
       }}
     >
-      <div className="modalContent">
+      <div className="modalContent" inert={exiting}>
         <div className="row">
           <h2>{title}</h2>
           <button className="icon" onClick={close} aria-label="Tutup">
@@ -97,8 +103,8 @@ export function Modal({
           </button>
         </div>
         {children}
-        {message && (
-          <div className="modalStatus" role="status">
+        {!exiting && message && (
+          <div key={message} className="modalStatus" role="status">
             {message}
           </div>
         )}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { usePopupState } from './motion'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -478,7 +479,7 @@ export function Wizard() {
 export function Bookings({ list, manager = false }: { list: Booking[]; manager?: boolean }) {
   const { run } = useApp()
   const [filter, set] = useState('Semua'),
-    [cancel, ask] = useState<Booking>()
+    [cancel, ask, exiting] = usePopupState<Booking>()
   const rows = list.filter((b) => filter === 'Semua' || b.status === filter)
   function update(b: Booking, status: string) {
     run('status', { shop: b.shop, id: b.id, status }, 'Status dikemas kini', () => ask(undefined))
@@ -539,7 +540,7 @@ export function Bookings({ list, manager = false }: { list: Booking[]; manager?:
       </div>
       {!rows.length && <Empty>Tiada tempahan untuk dipaparkan.</Empty>}
       {cancel && (
-        <Modal title="Batalkan tempahan?" close={() => ask(undefined)}>
+        <Modal exiting={exiting} title="Batalkan tempahan?" close={() => ask(undefined)}>
           <p>
             {cancel.store} · {cancel.date} · {cancel.time}
           </p>

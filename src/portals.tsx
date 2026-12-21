@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usePopupState } from './motion'
 import {
   Plus,
   Check,
@@ -131,7 +132,7 @@ export function ShopForm({ edit = false }: { edit?: boolean }) {
 }
 export function Plans({ billing = false }: { billing?: boolean }) {
   const { settings, shop, user, login, requests, run } = useApp()
-  const [apply, set] = useState(false),
+  const [apply, set, exiting] = usePopupState(false),
     [receipt, upload] = useState('')
   const pending = requests.filter((r) => r.shop === shop?.id).sort((a, b) => b.at - a.at)
   const current = shop && plan(shop)
@@ -199,7 +200,7 @@ export function Plans({ billing = false }: { billing?: boolean }) {
         ))}
       </div>
       {apply && (
-        <Modal title="Pengaktifan Studio Pro" close={() => set(false)}>
+        <Modal exiting={exiting} title="Pengaktifan Studio Pro" close={() => set(false)}>
           <form
             className="stack"
             onSubmit={(e) =>
@@ -233,8 +234,8 @@ export function Plans({ billing = false }: { billing?: boolean }) {
 function Team({ people }: { people: boolean }) {
   const { shop, run } = useApp(),
     s = shop!
-  const [editing, edit] = useState<Partial<Staff & Service>>(),
-    [deleting, remove] = useState<Service | Staff>()
+  const [editing, edit, editExiting] = usePopupState<Partial<Staff & Service>>(),
+    [deleting, remove, deleteExiting] = usePopupState<Service | Staff>()
   const action = people ? 'staff' : 'services'
   const name = people ? 'staf' : 'servis'
   const [rest, toggle] = useState(true)
@@ -283,7 +284,11 @@ function Team({ people }: { people: boolean }) {
       </div>
       {!s[action].length && <Empty>Belum ada {name}.</Empty>}
       {editing && (
-        <Modal title={(editing.id ? 'Edit ' : 'Tambah ') + name} close={() => edit(undefined)}>
+        <Modal
+          exiting={editExiting}
+          title={(editing.id ? 'Edit ' : 'Tambah ') + name}
+          close={() => edit(undefined)}
+        >
           <form
             className="stack"
             onSubmit={(e) => {
@@ -382,7 +387,11 @@ function Team({ people }: { people: boolean }) {
         </Modal>
       )}
       {deleting && (
-        <Modal title={'Padam ' + deleting.name + '?'} close={() => remove(undefined)}>
+        <Modal
+          exiting={deleteExiting}
+          title={'Padam ' + deleting.name + '?'}
+          close={() => remove(undefined)}
+        >
           <button
             className="danger"
             onClick={() =>
@@ -402,7 +411,7 @@ const days = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
 function Shops() {
   const { shops, run } = useApp()
   const [search, set] = useState(''),
-    [confirm, ask] = useState<{ s: Shop; op: string; label: string }>()
+    [confirm, ask, exiting] = usePopupState<{ s: Shop; op: string; label: string }>()
   return (
     <>
       <Heading title="Semua kedai" />
@@ -445,7 +454,11 @@ function Shops() {
           ))}
       </div>
       {confirm && (
-        <Modal title={confirm.label + ' · ' + confirm.s.name + '?'} close={() => ask(undefined)}>
+        <Modal
+          exiting={exiting}
+          title={confirm.label + ' · ' + confirm.s.name + '?'}
+          close={() => ask(undefined)}
+        >
           <button
             className="primary"
             onClick={() =>
@@ -463,7 +476,7 @@ function Shops() {
 }
 function Review() {
   const { requests, run } = useApp()
-  const [item, select] = useState<RequestPro>(),
+  const [item, select, exiting] = usePopupState<RequestPro>(),
     [reject, set] = useState(false)
   return (
     <>
@@ -498,7 +511,7 @@ function Review() {
       </div>
       {!requests.length && <Empty>Belum ada permohonan.</Empty>}
       {item && (
-        <Modal title={item.store} close={() => select(undefined)}>
+        <Modal exiting={exiting} title={item.store} close={() => select(undefined)}>
           <img className="receipt" alt="Resit" src={item.receipt} />
           {item.status === 'Menunggu' &&
             (reject ? (

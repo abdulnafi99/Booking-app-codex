@@ -67,9 +67,6 @@ button:disabled {
   opacity: 0.52;
   cursor: not-allowed;
 }
-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
 a {
   text-decoration: none;
   color: inherit;
@@ -1404,4 +1401,161 @@ body:has(dialog[open]) .toast {
 .demoNote b {
   color: var(--accent);
   margin-right: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The menu unfolds from the trigger. Dialogs and notices rise into place. */
+  dialog[open],
+  .popover,
+  .toast,
+  .modalStatus {
+    --lift: 14px;
+    --zoom: 0.965;
+    animation: surface-in 265ms cubic-bezier(0.2, 0.85, 0.28, 1.12);
+  }
+  .popover {
+    --lift: -6px;
+    --zoom: 0.94;
+    transform-origin: calc(100% - 30px) top;
+    animation-duration: 210ms;
+  }
+  .popover[data-panel='bell'] {
+    transform-origin: calc(100% - 100px) top;
+  }
+  .modalStatus,
+  .toast {
+    --lift: 9px;
+    animation-duration: 205ms;
+  }
+  dialog[open]::backdrop {
+    animation: dim-in 210ms ease-out;
+  }
+  :is(dialog[open], .popover, .toast)[data-exiting] {
+    pointer-events: none;
+    animation: surface-out var(--popup-exit) ease-in forwards;
+  }
+  dialog[open][data-exiting]::backdrop {
+    animation: dim-in var(--popup-exit) ease-in reverse forwards;
+  }
+  @keyframes surface-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--lift);
+      scale: var(--zoom);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  @keyframes surface-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--lift);
+      scale: var(--zoom);
+    }
+  }
+  @keyframes dim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Keep press feedback independent of hover transforms and fixed positioning. */
+  :where(button, nav a, aside a, .menuLinks a, .link, a.panel) {
+    position: relative;
+  }
+  :is(button, a, .card, .upload, input[type='checkbox']) {
+    --press-scale: 0.965;
+    transition:
+      scale 290ms cubic-bezier(0.2, 0.9, 0.35, 1.45),
+      transform 0.2s,
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  :is(.card, .category, .choice, .menuLinks > *, aside a, form .primary, a.panel) {
+    --press-scale: 0.984;
+  }
+  :is(.icon, .theme, .heart, .carousel button, .bell, input[type='checkbox']) {
+    --press-scale: 0.9;
+  }
+  :is(
+    [data-pressed],
+    button:enabled:active,
+    nav a:active,
+    input[type='checkbox']:active,
+    .card:has(> a:active)
+  ) {
+    scale: var(--press-scale);
+    transition-duration: 80ms;
+  }
+  :where(button, .card, nav a, aside a, .menuLinks a, .link, a.panel, .upload)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle 88px at var(--tap-x, 50%) var(--tap-y, 50%), #c7bcff47, transparent);
+    opacity: 0;
+    transition: opacity 320ms ease-out;
+  }
+  .card::before {
+    z-index: 1;
+  }
+  [data-pressed]::before {
+    opacity: 1;
+    transition-duration: 45ms;
+  }
+
+  .account > svg {
+    transition: rotate 205ms ease;
+  }
+  .account[aria-expanded='true'] > svg {
+    rotate: 180deg;
+  }
+  .bell[aria-expanded='true'] svg {
+    transform-origin: 50% 15%;
+    animation: ring 390ms ease-out;
+  }
+  @keyframes ring {
+    20% {
+      rotate: -15deg;
+    }
+    46% {
+      rotate: 11deg;
+    }
+    73% {
+      rotate: -5deg;
+    }
+  }
+  .mobile .current svg,
+  .heart.liked svg,
+  .filters .on,
+  .slots .on {
+    animation: select-pop 260ms ease-out;
+  }
+  @keyframes select-pop {
+    0% {
+      scale: 0.93;
+    }
+    52% {
+      scale: 1.045;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  .theme svg {
+    transition: rotate 360ms cubic-bezier(0.18, 0.74, 0.25, 1);
+  }
+  .theme[data-pressed] svg {
+    rotate: -38deg;
+    transition-duration: 80ms;
+  }
 }

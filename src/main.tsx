@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/plus-jakarta-sans/index.css'
 import './style.css'
+import { usePresence, usePopupState } from './motion'
 import { type State } from '../shared'
 import {
   AppContext,
@@ -162,10 +163,10 @@ function Account() {
     </div>
   )
 }
-function Login({ close }: { close: () => void }) {
+function Login({ close, exiting }: { close: () => void; exiting: boolean }) {
   const { toast } = useApp()
   return (
-    <Modal title="Log masuk" close={close}>
+    <Modal exiting={exiting} title="Log masuk" close={close}>
       <form
         className="stack"
         onSubmit={async (e) => {
@@ -302,6 +303,7 @@ function Shell() {
     [hidden, toggle] = useState(false),
     [light, theme] = useState(localStorage.theme === 'light')
   const ref = useRef<HTMLDivElement>(null)
+  const [shownMenu, menuExiting] = usePresence(menu)
   const unread = notices.filter((n) => !n.read).length
   useEffect(() => {
     function out(e: Event) {
@@ -387,6 +389,7 @@ function Shell() {
             )}
             <button
               aria-label="Notifikasi"
+              aria-expanded={menu === 'bell'}
               className="bell"
               onClick={() => {
                 open(menu === 'bell' ? '' : 'bell')
@@ -398,6 +401,7 @@ function Shell() {
             </button>
             <button
               aria-label="Menu akaun"
+              aria-expanded={menu === 'account'}
               className="account"
               onClick={() => open(menu === 'account' ? '' : 'account')}
             >
@@ -405,14 +409,18 @@ function Shell() {
               {!user && <b>Log masuk</b>}
               <ChevronDown size={16} />
             </button>
-            {menu && (
+            {shownMenu && (
               <section
+                key={shownMenu}
+                data-panel={shownMenu}
+                data-exiting={menuExiting || undefined}
+                inert={menuExiting}
                 className="popover panel"
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest('a,button')) open('')
                 }}
               >
-                {menu === 'account' ? (
+                {shownMenu === 'account' ? (
                   <Account />
                 ) : (
                   <div className="stack">
@@ -467,8 +475,11 @@ function App() {
     [error, fail] = useState(false),
     [path, route] = useState(routeNow),
     [busy, wait] = useState(false),
-    [login, show] = useState(false),
+    [login, show, loginExiting] = usePopupState(false),
     [message, say] = useState('')
+  const [toastText, toastExiting] = usePresence(
+    message || (error ? 'Sambungan terganggu. Menyambung semula…' : ''),
+  )
   const timer = useRef<number>(0),
     seq = useRef(0),
     known = useRef<string | null>(null)
@@ -567,10 +578,10 @@ function App() {
       }}
     >
       <Shell />
-      {login && <Login close={() => show(false)} />}
-      {(message || error) && (
-        <div className="toast" role="status">
-          {message || 'Sambungan terganggu. Menyambung semula…'}
+      {login && <Login exiting={loginExiting} close={() => show(false)} />}
+      {toastText && (
+        <div key={toastText} className="toast" role="status" data-exiting={toastExiting || undefined}>
+          {toastText}
         </div>
       )}
     </AppContext.Provider>
