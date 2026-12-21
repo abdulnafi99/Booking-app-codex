@@ -7,7 +7,6 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
-    "types": ["node", "vite/client"],
     "noEmit": true
   },
   "include": ["api", "src", "server", "tests", "shared.ts", "vite.config.ts"]
