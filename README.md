@@ -1,5 +1,7 @@
 # BookingKita by Pwastudio
 
+[Buka demo BookingKita](https://bookingkita.vercel.app) tanpa log masuk. Pilih peranan melalui menu avatar dan gunakan data contoh sahaja.
+
 Aplikasi PWA React, TypeScript dan Express untuk pelanggan, pemilik kedai dan Super Admin. Masa operasi menggunakan Asia/Kuala_Lumpur. Kod dan ujian dibangunkan dengan Node.js 24 dan npm 11.
 
 ## Pratonton dengan data contoh
