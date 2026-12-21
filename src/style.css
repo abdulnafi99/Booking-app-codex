@@ -1395,3 +1395,13 @@ aside a:last-child {
 body:has(dialog[open]) .toast {
   display: none;
 }
+
+.demoNote {
+  font-size: 12px;
+  text-align: center;
+  margin: -10px 0 16px;
+}
+.demoNote b {
+  color: var(--accent);
+  margin-right: 5px;
+}

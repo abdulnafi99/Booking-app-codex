@@ -5,3 +5,6 @@ samples
 .data
 *.log
 *service-account*.json
+.vercel
+.env.*
+!.env.example

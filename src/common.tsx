@@ -15,6 +15,11 @@ export let config: Config
 export let auth: ReturnType<typeof connect> | undefined
 export const role = () => sessionStorage.demoRole ?? 'guest'
 export async function setup(refresh: () => void) {
+  if (import.meta.env.VITE_BROWSER_DEMO === 'true') {
+    config = { demo: true, publicKey: '', firebase: {} }
+    refresh()
+    return
+  }
   config = await fetch('/api/config').then((r) => r.json())
   if (config.demo) {
     localStorage.demoID ||= crypto.randomUUID()
@@ -22,6 +27,8 @@ export async function setup(refresh: () => void) {
   } else auth = (await import('./firebase')).connect(config.firebase, refresh)
 }
 export async function api<T = boolean>(path: string, body: unknown = {}): Promise<T> {
+  if (import.meta.env.VITE_BROWSER_DEMO === 'true')
+    return (await import('./browser-demo')).demoApi<T>(role(), path, body)
   const token = await auth?.token()
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (config.demo) {

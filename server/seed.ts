@@ -1,4 +1,4 @@
-import { categories, defaults, schedule, day, type Shop } from '../shared.ts'
+import { categories, defaults, schedule, day, type Shop } from '../shared.js'
 const names = [
   ['Kingsman Barbershop', 'Bangsar', 'Jalan Telawi 3', '2', '4.9', 128],
   ['Studio Muse Hair Salon', 'Mont Kiara', 'Jalan Kiara', '20', '4.8', 96],

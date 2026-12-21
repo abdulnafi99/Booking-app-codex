@@ -12,8 +12,8 @@ import {
   type State,
   type Booking,
   type Profile,
-} from '../shared.ts'
-import type { Store } from './database.ts'
+} from '../shared.js'
+import type { Store } from './database.js'
 export class Problem extends Error {}
 export function check(value: unknown, message = 'Akses ditolak.'): asserts value {
   if (!value) throw new Problem(message)
@@ -59,12 +59,12 @@ const staff = z
   )
 const service = z.object({ name: text, minutes: z.int().min(5).max(720), price: amount })
 const uuid = () => crypto.randomUUID()
-export type Actor = { uid: string; email: string }
+export type Actor = { uid: string; email: string; rootEmail?: string }
 export async function handle(db: Store, actor: Actor, action: string, p: Record<string, unknown>) {
   const { uid, email } = actor
   const settings = (await db.get('settings', 'main')) ?? defaults
   const user = uid ? await db.get('users', uid) : undefined
-  const root = !!email && email === process.env.SUPER_ADMIN_EMAIL?.toLowerCase()
+  const root = !!email && email === actor.rootEmail?.toLowerCase()
   const admin = !!uid && (root || !!(await db.get('admins', uid)))
   const now = Date.now()
   if (root && !(await db.get('admins', uid))) db.set('admins', uid, { id: uid, email })
@@ -125,11 +125,7 @@ export async function handle(db: Store, actor: Actor, action: string, p: Record<
     check(admin)
     const account = (await db.list('users', 'email', z.email().parse(p.email).toLowerCase()))[0]
     check(account, 'Pengguna belum mendaftar profil.')
-    check(
-      account.id !== uid &&
-        account.email !== process.env.SUPER_ADMIN_EMAIL?.toLowerCase() &&
-        account.id !== 'admin',
-    )
+    check(account.id !== uid && account.email !== actor.rootEmail?.toLowerCase() && account.id !== 'admin')
     db.set('admins', account.id, p.remove ? null : { id: account.id, email: account.email })
     return
   }

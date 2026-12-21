@@ -2,16 +2,16 @@ import 'dotenv/config'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
-import { initializeApp } from 'firebase-admin/app'
+import { initializeApp, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import * as push from 'web-push'
 import { z } from 'zod'
-import { transaction, type Store } from './database.ts'
-import { handle, Problem, check, type Actor } from './actions.ts'
-import type { Notice } from '../shared.ts'
+import { transaction, type Store } from './database.js'
+import { handle, Problem, check, type Actor } from './actions.js'
+import type { Notice } from '../shared.js'
 const env = process.env
 const demo = env.DEMO === 'true'
 const firebase = {
@@ -23,7 +23,12 @@ const firebase = {
 if (!demo) {
   if (Object.values(firebase).some((x) => !x) || !env.SUPER_ADMIN_EMAIL)
     throw Error('Sila tetapkan .env atau gunakan npm run demo')
-  initializeApp({ projectId: firebase.projectId })
+  initializeApp({
+    projectId: firebase.projectId,
+    ...(env.FIREBASE_SERVICE_ACCOUNT_JSON
+      ? { credential: cert(JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON)) }
+      : {}),
+  })
 }
 let { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey } = env
 if (demo && !publicKey) {
@@ -147,7 +152,7 @@ app.post('/api/*path', async (req, res) => {
     const { result, events } = await transaction<unknown>(space, (db) =>
       action.startsWith('push/')
         ? subscription(db, actor.uid, action, req.body)
-        : handle(db, actor, action, req.body),
+        : handle(db, { ...actor, rootEmail: env.SUPER_ADMIN_EMAIL }, action, req.body),
     )
     if (action === 'push/test') {
       check(
@@ -162,8 +167,8 @@ app.post('/api/*path', async (req, res) => {
       res.json(true)
       return
     }
-    res.json(result ?? true)
     await Promise.all(events.map((event) => deliver(space, event))).catch(() => console.error('Push gagal'))
+    res.json(result ?? true)
   } catch (e) {
     if (res.headersSent) return
     if (e instanceof z.ZodError)
@@ -179,6 +184,8 @@ app.use(express.static('dist'))
 app.get('/{*path}', (req, res) => {
   res.sendFile(resolve('dist/index.html'))
 })
-app.listen(Number(env.PORT || 3000), '0.0.0.0', () =>
-  console.log('BookingKita', demo ? 'demo' : 'Firebase'),
-)
+export default app
+if (!env.VERCEL)
+  app.listen(Number(env.PORT || 3000), '0.0.0.0', () =>
+    console.log('BookingKita', demo ? 'demo' : 'Firebase'),
+  )

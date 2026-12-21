@@ -83,7 +83,8 @@ try {
   console.log('QR upload, proof of payment and approval passed')
   await p.context().setOffline(true)
   await p.reload()
-  await p.getByText('Cuba lagi', { exact: true }).waitFor()
+  if (process.env.BROWSER_DEMO) await p.waitForSelector('.business')
+  else await p.getByText('Cuba lagi', { exact: true }).waitFor()
   assert.deepEqual(errors, [])
   console.log('Offline and JS checks passed')
 } catch (e) {

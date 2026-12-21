@@ -45,3 +45,9 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8189 npm test
 ```
 
 Dengan pelayan demo aktif, jalankan `npm run test:browser`. Tetapkan CHROME pada laluan Chromium jika berbeza daripada /usr/bin/chromium. Skrip Playwright menggunakan profil sementara serta simulasi acara push tanpa menghantar bayaran. Ujian ini tidak menggunakan akaun Google sebenar.
+
+## Vercel
+
+Projek ini menggunakan vercel.json dan npm run build:vercel. Secara lalai pautan awam menunjukkan demo yang menggunakan IndexedDB pada peranti pelawat. Setiap pelayar mempunyai salinan sendiri. Tiada data tempahan demo, QR atau resit dihantar ke pelayan. Gunakan maklumat ujian sahaja. Untuk mengosongkan demo, padam data tapak dalam pelayar. Akaun Google dan penghantaran Web Push sebenar hanya tersedia selepas konfigurasi Firebase.
+
+Untuk operasi sebenar, lengkapkan persediaan Firebase di atas. Dalam Vercel Project Settings, tetapkan DEMO=false, empat medan FIREBASE untuk web, SUPER_ADMIN_EMAIL dan FIREBASE_SERVICE_ACCOUNT_JSON (kandungan JSON akaun perkhidmatan dalam pemboleh ubah sensitif pelayan), serta pemboleh ubah VAPID. Jangan gunakan awalan VITE_ bagi rahsia. Tetapkan domain Vercel dalam Firebase Auth dan bina semula pada persekitaran yang berkenaan. Permintaan /api menggunakan Express melalui api/handler.ts. Sahkan peraturan keselamatan dan uji aliran sebenar sebelum mengumpul data pelanggan.

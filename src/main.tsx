@@ -441,6 +441,11 @@ function Shell() {
         </div>
       </header>
       <main className="frame">
+        {import.meta.env.VITE_BROWSER_DEMO === 'true' && (
+          <p className="demoNote">
+            <b>Demo</b> Data disimpan pada pelayar ini sahaja. Gunakan maklumat dan resit contoh.
+          </p>
+        )}
         {settings.announcement && <p className="announcement">{settings.announcement}</p>}
         {portal ? <Portal key={route.join('/')} /> : <Customer key={route.join('/')} />}
       </main>

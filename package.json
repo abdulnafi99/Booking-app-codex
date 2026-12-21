@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
     "start": "tsx server/index.ts",
     "demo": "DEMO=true tsx server/index.ts",
-    "test:browser": "node tests/browser.mjs && node tests/onboarding.mjs"
+    "test:browser": "node tests/browser.mjs && node tests/onboarding.mjs",
+    "build:vercel": "node scripts/vercel.mjs"
   },
   "keywords": [],
   "author": "",
