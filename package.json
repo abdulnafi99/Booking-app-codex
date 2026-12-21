@@ -1,0 +1,47 @@
+{
+  "name": "bookingkita",
+  "version": "1.0.0",
+  "description": "BookingKita by Pwastudio",
+  "scripts": {
+    "test": "node --import tsx tests/booking.test.ts",
+    "dev": "npm run build && npm run demo",
+    "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
+    "start": "tsx server/index.ts",
+    "demo": "DEMO=true tsx server/index.ts",
+    "test:browser": "node tests/browser.mjs && node tests/onboarding.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
+    "@vitejs/plugin-react": "^6.3.1",
+    "pdfkit": "^0.21.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "private": true
+}

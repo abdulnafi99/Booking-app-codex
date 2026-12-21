@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null && request.auth.token.email_verified && request.auth.token.firebase.sign_in_provider == "google.com"; }
+  function me(uid) { return signed() && request.auth.uid == uid; }
+  function admin() { return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+  function owner(shop) { return signed() && me(get(/databases/$(database)/documents/shops/$(shop)).data.owner); }
+  function active() { return !exists(/databases/$(database)/documents/settings/main) || !get(/databases/$(database)/documents/settings/main).data.maintenance; }
+  match /users/{uid} { allow get: if me(uid) || admin(); }
+  match /admins/{uid} { allow read: if admin(); }
+  match /shops/{shop} { allow read: if admin() || (active() && (!resource.data.suspended || me(resource.data.owner))); }
+  match /bookings/{booking} { allow read: if admin() || (active() && (me(resource.data.customer) || owner(resource.data.shop))); }
+  match /requests/{requestId} { allow read: if admin() || (active() && me(resource.data.owner)); }
+  match /notices/{notice} { allow read: if me(resource.data.uid); }
+  // Express verifies identity, checks tenant access and commits writes via Admin SDK.
+  match /{path=**} { allow read, write: if false; }
+ }
+}
